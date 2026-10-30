@@ -1,0 +1,39 @@
+# Personal profile / identity documents -- NEVER commit
+config_local.py
+profile_docs/
+profile_context.txt
+*.pdf
+*.docx
+*.doc
+*.rtf
+
+# Local data and generated output
+tracker.db
+tracker.db.bak-*
+digests/
+cover_letters/
+resumes/
+emails/
+logs/
+
+# Handoff / scratch notes
+HANDOFF.md
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Stray editor / photo-tool sidecars
+*.xmp
+
+# Outreach drafts naming companies
+exposure/memos/
+linkedin/
+cover_check.png
+
+# Private notes and separate tooling -- not part of the public repo
+AGENTS.md
+CLAUDE.md
+exposure/
+*.png
