@@ -12,7 +12,7 @@ README_NAME = "README.md"
 TEXT_EXTENSIONS = {".txt", ".md", ".text"}
 SUPPORTED_EXTENSIONS = TEXT_EXTENSIONS | {".pdf", ".docx"}
 
-# A resume plus two LinkedIn exports plus an MBA doc overflowed the old caps
+# A resume plus two LinkedIn exports plus an extra document overflowed the old caps
 # (6000/doc, 12000 total), and because files were walked alphabetically
 # "LinkedIn.pdf" and "Resume.pdf" consumed the whole budget -- the actual
 # resume could be dropped entirely. Caps are raised and, more importantly,

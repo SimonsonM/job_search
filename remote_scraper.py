@@ -61,9 +61,9 @@ INSERT_SQL = """
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
 """
 
-# Wisconsin is US Central: UTC-6 standard, UTC-5 daylight. A job restricted to
-# timezones that include neither cannot be worked from here.
-CENTRAL_UTC_OFFSETS = (-6, -5)
+# Your timezone's UTC offsets (config.HOME_UTC_OFFSETS, e.g. (-6, -5) for US Central).
+# A job restricted to timezones that include none of them cannot be worked from home.
+CENTRAL_UTC_OFFSETS = tuple(getattr(config, "HOME_UTC_OFFSETS", ()) or ())
 
 # Substrings that mean "a US-based candidate is eligible".
 US_LOCATION_HINTS = (
@@ -267,7 +267,7 @@ def himalayas_salary(job: dict) -> str | None:
 
 
 # ---------------------------------------------------------------------------
-# Eligibility: can this job actually be worked from Wisconsin?
+# Eligibility: can this job actually be worked from where you live?
 # ---------------------------------------------------------------------------
 def _allows_us_freeform(location: str | None) -> bool:
     """Remotive-style freeform location string."""
@@ -286,8 +286,8 @@ def himalayas_allows_us(job: dict) -> bool:
 
     An empty ``locationRestrictions`` means worldwide, which is eligible.
     ``timezoneRestrictions`` is checked only when populated: it lists UTC
-    offsets the employer will accept, and Central time (-6/-5) must be among
-    them. This catches "US-only" jobs that are really East- or West-Coast-only.
+    offsets the employer will accept, and one of your HOME_UTC_OFFSETS must be
+    among them. This catches "US-only" jobs that are really East- or West-Coast-only.
     """
     countries = job.get("locationRestrictions") or []
     if countries:
@@ -296,7 +296,7 @@ def himalayas_allows_us(job: dict) -> bool:
             return False
 
     offsets = job.get("timezoneRestrictions") or []
-    if offsets:
+    if offsets and CENTRAL_UTC_OFFSETS:
         try:
             numeric = {float(o) for o in offsets}
         except (TypeError, ValueError):
@@ -313,38 +313,17 @@ def himalayas_allows_us(job: dict) -> bool:
 # Each entry maps regex patterns to the config.SEARCH_TERMS entry they stand
 # for, so a Himalayas row still gets honest first-touch attribution in the
 # response-rate breakdown instead of a blank search_term.
-KEYWORD_TERMS = [
-    ("AI engineer", (
-        r"\bai\b", r"artificial intelligence", r"\bllms?\b", r"machine learning",
-        r"\bmlops\b", r"generative ai", r"\brag\b", r"agentic", r"deep learning",
-        r"\bnlp\b", r"ai/ml",
+# (search term, regexes) used to keep relevant remote-board listings.
+# Override with REMOTE_KEYWORD_TERMS in config_local.py.
+KEYWORD_TERMS = getattr(config, "REMOTE_KEYWORD_TERMS", None) or [
+    ("program manager", (
+        r"program manager", r"project manager", r"delivery manager", r"\btpm\b", r"scrum master",
     )),
-    ("AI infrastructure engineer", (
-        r"platform engineer", r"infrastructure engineer", r"\bsre\b", r"devops",
-        r"site reliability", r"cloud engineer",
+    ("operations manager", (
+        r"operations manager", r"\bops manager\b", r"business operations",
     )),
-    ("technical program manager", (
-        r"program manager", r"project manager", r"delivery manager", r"\btpm\b",
-        r"scrum master", r"technical account manager",
-    )),
-    ("privacy engineer", (
-        r"privacy", r"\bhipaa\b", r"compliance", r"governance", r"\bgrc\b",
-        r"\bsoc ?2\b", r"\bgdpr\b", r"risk analyst",
-    )),
-    ("security engineer", (
-        r"security", r"cyber", r"infosec", r"appsec", r"penetration test",
-        r"\bosint\b", r"vulnerability",
-    )),
-    ("data engineer", (
-        r"data engineer", r"data analyst", r"data science", r"\banalytics\b",
-        r"power bi", r"\betl\b", r"business intelligence",
-    )),
-    ("knowledge graph engineer", (
-        r"knowledge graph", r"ontolog", r"\brdf\b", r"sparql", r"semantic web",
-    )),
-    ("AI consultant", (
-        r"solutions engineer", r"forward deployed", r"implementation consultant",
-        r"solutions architect", r"ai consultant",
+    ("business analyst", (
+        r"business analyst", r"data analyst", r"operations analyst",
     )),
 ]
 
@@ -379,7 +358,7 @@ def _remote_location(detail: str | None) -> str:
     """Build a location string that scores as remote.
 
     filter.score_location() awards LOCATION_POINTS only when it sees a remote
-    or Wisconsin keyword. These boards are remote-only by definition but report
+    or home-area keyword. These boards are remote-only by definition but report
     eligibility as "USA" or nothing at all, which would score 0 and quietly cost
     every remote job a fifth of its score. Prefixing "Remote" makes the fact
     explicit and keeps the eligibility detail visible.

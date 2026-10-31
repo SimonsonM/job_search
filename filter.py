@@ -4,15 +4,15 @@ Five additive signals plus a subtractive one:
 
     title     35   does the role name match a target role
     salary    20   does the pay clear the corporate/nonprofit threshold
-    location  20   remote, Wisconsin, or hybrid
+    location  20   remote, home area, or hybrid
     skills    15   does the description ask for what the candidate actually has
     recency   10   how fresh is the posting
-    penalty   -N   does it require credentials he does not hold
+    penalty   -N   does it require credentials you do not hold
 
 The last three were added because the original three alone saturated: 15 jobs
 tied at exactly 100.0, so the ranking could not tell a role posted this morning
-that wants knowledge graphs and HIPAA from a three-week-old posting demanding
-CISSP and SCADA. Both are real failure modes -- an unrankable top of list means
+that matches your rarest skills from a three-week-old posting demanding
+certifications you do not hold. Both are real failure modes -- an unrankable top of list means
 application effort gets spent in arbitrary order, and early applicants get
 disproportionately more replies.
 """
@@ -30,7 +30,6 @@ import guard
 logger = logging.getLogger(__name__)
 
 REMOTE_KEYWORDS = ("remote", "work from home", "wfh", "anywhere", "telecommute")
-WISCONSIN_RE = re.compile(r"\bwisconsin\b|,\s*wi\b|\swi\b")
 HYBRID_KEYWORDS = ("hybrid",)
 
 
@@ -147,7 +146,7 @@ def score_salary(salary: str | None) -> float:
 
 
 def score_location(location: str | None) -> float:
-    """Up to LOCATION_POINTS for remote or Wisconsin / hybrid."""
+    """Up to LOCATION_POINTS for remote, your home area (HOME_AREA_PATTERN), or hybrid."""
     if not location:
         return 0.0
 
@@ -155,7 +154,8 @@ def score_location(location: str | None) -> float:
     text = location.lower()
     if any(k in text for k in REMOTE_KEYWORDS):
         return cap
-    if WISCONSIN_RE.search(text):
+    home = getattr(config, "HOME_AREA_PATTERN", "")
+    if home and re.search(home, text):
         return cap
     if any(k in text for k in HYBRID_KEYWORDS):
         return cap * 2 / 3

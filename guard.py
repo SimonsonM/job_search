@@ -3,15 +3,14 @@
 An earlier session left a throwaway parser-test fixture (``profile_docs/
 sample_resume.txt``) full of invented experience. That text was cached into
 ``profile_context.txt``, fed to the LLM, and one fabricated claim reached a real
-cover letter -- for a SCADA project manager role, the letter claimed the
-candidate was "well-suited to contribute effectively to your SCADA systems".
-The candidate has no SCADA experience.
+cover letter -- for an industrial-controls role, the letter claimed hands-on
+experience with the employer's control systems that the candidate did not have.
 
 Two layers prevent a repeat:
 
 1. ``exclusion_prompt()`` injects ``config.PROFILE_EXCLUSIONS`` into every LLM
    prompt as a hard negative constraint. This matters because a job description
-   for a SCADA/OT role is full of that vocabulary, and a tailoring model will
+   for a specialised role is full of that vocabulary, and a tailoring model will
    happily echo it back as if it were the candidate's own experience.
 2. ``scan()`` checks generated output before it is saved or shown, so a
    hallucination is caught rather than sent to an employer.

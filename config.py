@@ -47,60 +47,21 @@ HTTP_TIMEOUT = 30
 # gitignored config_local.py instead.
 USER_AGENT = "job-search-pipeline/1.0 (personal use)"
 
-# Search terms aligned with the ACTUAL resume (see config_local.py).
-# Retuned 2026-10-01: the previous list was built against a stale profile
-# summary describing a "cybersecurity analyst / construction PM" and missed the
-# strongest matches entirely -- privacy/compliance
-# engineering, RAG/LLM platform work, knowledge graphs and forward-deployed AI.
+# Example defaults for program / project / operations roles.
+# Set your own SEARCH_TERMS (and everything below) in config_local.py.
 SEARCH_TERMS = [
-    # --- Contract / consulting first (fast income) ---
-    "IT consultant",
-    "cybersecurity consultant",
-    "AI consultant",
-    "technical consultant",
-    "OSINT analyst",
-    "security analyst",
-    "cybersecurity analyst",
-    "threat modeling",
-    "GRC analyst",
-    "HIPAA compliance",
-    "compliance analyst",
-    "data analyst",
-    "business analyst",
-    "Power BI developer",
-    "operations analyst",
-    # --- Project / program management (construction, energy, IT, AI) ---
     "project manager",
-    "technical project manager",
-    "IT project manager",
-    "construction project manager",
-    "project manager energy",
-    "technical program manager",
-    "AI project manager",
     "program manager",
-    "scrum master",
+    "technical program manager",
     "operations manager",
-    "regional manager",
-    "facility operations manager",
-    "hydroelectric",
-    # --- AI / platform engineering ---
-    "AI operations",
-    "AI engineer",
-    "AI platform engineer",
-    "LLM engineer",
-    "RAG engineer",
-    "MLOps engineer",
-    "forward deployed engineer",
-    "AI solutions architect",
-    "AI implementation",
-    # --- Security / privacy engineering ---
-    "security engineer",
-    "application security engineer",
-    "privacy engineer",
-    "compliance engineer",
-    "knowledge graph engineer",
+    "business analyst",
 ]
-JOB_TYPE = "contract"   # Indeed: only honoured together with is_remote
+JOB_TYPE = None   # e.g. "contract" or "fulltime"; Indeed only honours it together with is_remote
+
+# Home area: listings matching this regex score full location points (e.g. r"\bohio\b|,\s*oh\b").
+# HOME_UTC_OFFSETS: your timezone(s); remote jobs restricted to other timezones are dropped. Empty = no check.
+HOME_AREA_PATTERN = ""
+HOME_UTC_OFFSETS = ()
 
 # Location filters (remote listings are covered by IS_REMOTE).
 # Defaults below are examples -- override any of these in config_local.py.
@@ -140,54 +101,18 @@ RECENCY_POINTS = 10.0
 # that merely mentions every buzzword cannot max the section. Ordered by how
 # rare the skill is in the market -- rare skills are the differentiators, so they are worth more than "knows Python".
 PROFILE_SKILLS = {
-    "knowledge_graph": (
-        4.0,
-        (
-            "knowledge graph", "ontology", "rdf", "sparql", "owl",
-            "semantic web", "rdfs",
-        ),
+    # group name: (points, keywords). Replace with your own skills in config_local.py.
+    "program": (
+        5.0,
+        ("program management", "stakeholder", "agile", "scrum", "roadmap", "cross-functional"),
     ),
-    "ai_platform": (
-        4.0,
-        (
-            "llm", "rag", "retrieval augmented", "vector search", "vector database",
-            "chromadb", "mcp", "model context protocol", "multi-agent",
-            "agentic", "embedding", "prompt engineering", "fine-tuning",
-            "langchain", "inference",
-        ),
-    ),
-    "compliance": (
-        4.0,
-        (
-            "hipaa", "gdpr", "soc 2", "rbac", "threat model", "phi",
-            "data subject", "access control", "audit log", "privacy by design",
-            "governance",
-        ),
-    ),
-    "mlops": (
-        3.0,
-        ("mlops", "mlflow", "azure ml", "azure machine learning",
-         "model registry", "responsible ai", "power bi", "fabric"),
-    ),
-    "engineering": (
-        3.0,
-        ("python", "fastapi", "pytest", "sqlite", "rest api", "async",
-         "postgresql", "docker", "linux"),
-    ),
-    "security_ops": (
-        3.0,
-        ("osint", "penetration test", "red team", "endpoint", "malware",
-         "threat model", "security assessment", "risk assessment"),
+    "tools": (
+        5.0,
+        ("jira", "excel", "sql", "power bi", "confluence"),
     ),
     "domain": (
-        3.0,
-        ("hydroelectric", "hydro", "power generation", "utility", "energy",
-         "construction", "faa", "aviation", "manufacturing", "facility"),
-    ),
-    "program": (
-        2.0,
-        ("program management", "technical program", "stakeholder", "scrum",
-         "agile", "roadmap", "vendor management", "cross-functional"),
+        5.0,
+        ("operations", "process improvement", "vendor management", "budget"),
     ),
 }
 
@@ -200,19 +125,10 @@ PROFILE_SKILLS = {
 # penalties are deliberately moderate rather than disqualifying -- except for
 # security clearance, which is binary and non-negotiable.
 DISQUALIFIERS = {
+    # requirement you do NOT meet: penalty. Set your own in config_local.py.
     "active security clearance": 20.0,
     "top secret": 20.0,
     "ts/sci": 20.0,
-    "secret clearance": 20.0,
-    "cissp": 12.0,
-    "scada": 12.0,
-    "industrial control system": 10.0,
-    "ics/ot": 10.0,
-    "cism": 8.0,
-    "certified ethical hacker": 8.0,
-    "oscp": 8.0,
-    "splunk": 5.0,
-    "siem": 5.0,
 }
 
 # Seniority gate. Applied to the TITLE only. Roles at director level and above

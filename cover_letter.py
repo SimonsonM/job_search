@@ -16,9 +16,9 @@ import profile_builder
 logger = logging.getLogger(__name__)
 
 # Both system prompts carry guard.exclusion_prompt(). Without it a model
-# tailoring a letter to, say, a SCADA/ICS or SOC job description will echo that
+# tailoring a letter to a specialised job description will echo that
 # job's own vocabulary back as the candidate's history -- which is exactly how
-# one letter ended up claiming SCADA experience the candidate does not have.
+# one letter ended up claiming experience the candidate does not have.
 DRAFT_SYSTEM = """You write concise first-person cover letters for job applications.
 Use the candidate profile. Be specific to the role. About 200–250 words, three short paragraphs.
 Ground every claim in the supplied profile or background documents.

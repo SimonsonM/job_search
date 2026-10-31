@@ -37,3 +37,6 @@ AGENTS.md
 CLAUDE.md
 exposure/
 *.png
+
+# backups of private config
+*.bak-*
